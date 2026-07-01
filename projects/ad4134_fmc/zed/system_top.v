@@ -95,7 +95,7 @@ module system_top #(
   // ad4134 data interface
 
   output          ad4134_dclk,
-  input   [NUM_OF_SDI-1:0]  ad4134_din,
+  input    [3:0]  ad4134_din,
   output          ad4134_odr,
 
   // ad4134 GPIO lines
@@ -129,7 +129,7 @@ module system_top #(
   wire            iic_mux_sda_t_s;
 
   wire            ad4134_sclk_s;
-  wire [NUM_OF_SDI-1:0] ad4134_sdi_s;
+  wire     [4:0]  ad4134_sdi_s;
 
   // instantiations
 
@@ -137,11 +137,8 @@ module system_top #(
   assign ad4134_spi_sclk = ad4134_sclk_s;
   assign ad4134_dclk     = ad4134_sclk_s;
 
-  // NUM_OF_SDI=1: SDI from SDO (ADC muxes via SDO_PIN_SRC_SEL)
-  // NUM_OF_SDI=4: SDI[0] muxed between SDO and DOUT0 via gpio_o[46]
-  assign ad4134_sdi_s = (NUM_OF_SDI == 1) ?
-      {ad4134_spi_sdi} :
-      {ad4134_din[3:1], (gpio_o[46] ? ad4134_spi_sdi : ad4134_din[0])};
+  // SDI[4:1] receive AD4134 DOUT[3:0], SDI[0] receive AD4134 SDO
+  assign ad4134_sdi_s = { ad4134_din[3:0], ad4134_spi_sdi };
 
   assign gpio_i[63:46] = gpio_o[63:46];
   ad_iobuf #(
