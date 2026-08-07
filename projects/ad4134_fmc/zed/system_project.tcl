@@ -7,7 +7,10 @@ source ../../../scripts/adi_env.tcl
 source $ad_hdl_dir/projects/scripts/adi_project_xilinx.tcl
 source $ad_hdl_dir/projects/scripts/adi_board.tcl
 
-adi_project ad4134_fmc_zed
+set MIN_IO [get_env_param MIN_IO 0]
+
+adi_project ad4134_fmc_zed 0 [list \
+  MIN_IO  $MIN_IO ]
 
 adi_project_files ad4134_fmc_zed [list \
     "$ad_hdl_dir/library/common/ad_iobuf.v" \

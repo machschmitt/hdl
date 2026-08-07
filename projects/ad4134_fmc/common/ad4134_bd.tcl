@@ -4,9 +4,14 @@
 ###############################################################################
 
 set NUM_OF_SDI 4
+set MIN_IO $ad_project_params(MIN_IO)
+
+puts "build parameters: NUM_OF_SDI: $NUM_OF_SDI ; MIN_IO: $MIN_IO"
 
 create_bd_port -dir O ad4134_spi_sclk
-create_bd_port -dir O ad4134_spi_cs
+if {$MIN_IO == 0} {
+  create_bd_port -dir O ad4134_spi_cs
+}
 create_bd_port -dir O ad4134_spi_sdo
 create_bd_port -dir I -from [expr $NUM_OF_SDI-1] -to 0 ad4134_spi_sdi
 
@@ -20,7 +25,11 @@ set hier_spi_engine  spi_ad4134
 set data_width       32
 set async_spi_clk    1
 set offload_en       1
-set num_cs           1
+if {$MIN_IO == 0} {
+  set num_cs           1
+} else {
+  set num_cs           0
+}
 set num_sdi          $NUM_OF_SDI
 set num_sdo          1
 set sdi_delay        0
@@ -68,7 +77,11 @@ ad_connect  sys_cpu_resetn $hier_spi_engine/resetn
 ad_connect  sys_cpu_resetn axi_ad4134_dma/m_dest_axi_aresetn
 
 ad_connect  $hier_spi_engine/${hier_spi_engine}_execution/sclk ad4134_spi_sclk
-ad_connect  $hier_spi_engine/${hier_spi_engine}_execution/cs   ad4134_spi_cs
+if {$MIN_IO == 0} {
+  ad_connect  $hier_spi_engine/${hier_spi_engine}_execution/cs   ad4134_spi_cs
+} else {
+  ad_connect  $hier_spi_engine/${hier_spi_engine}_execution/cs   ad4134_odr
+}
 ad_connect  $hier_spi_engine/${hier_spi_engine}_execution/sdo  ad4134_spi_sdo
 ad_connect  $hier_spi_engine/${hier_spi_engine}_execution/sdi  ad4134_spi_sdi
 ad_connect  axi_ad4134_dma/s_axis $hier_spi_engine/M_AXIS_SAMPLE
